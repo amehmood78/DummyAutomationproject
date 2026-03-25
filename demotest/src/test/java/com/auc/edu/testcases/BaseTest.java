@@ -1,67 +1,74 @@
 package com.auc.edu.testcases;
 
+import com.auc.edu.utils.ConfigReader;
+import com.auc.edu.utils.LoggerUtil;
+import org.apache.logging.log4j.Logger;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.TestInfo;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
-import org.openqa.selenium.firefox.FirefoxDriver;
 import org.openqa.selenium.support.ui.WebDriverWait;
 import java.time.Duration;
 
-import com.auc.edu.utils.ConfigReader;
-
-import io.github.bonigarcia.wdm.WebDriverManager;
-
 public class BaseTest {
 
-     // Protected = accessible by all child test classes
     protected WebDriver driver;
     protected WebDriverWait wait;
 
+    // Flag: ScreenshotExtension sets this to true after it handles driver quit
+    protected boolean driverQuitHandled = false;
 
-    // BaseTest will handle all the setup and teardown for our tests
+    private static final Logger log = LoggerUtil.getLogger(BaseTest.class);
+
     @BeforeEach
-    public void setUp() {
-        // 1. Read browser from config.properties
+    public void setUp(TestInfo testInfo) {
+        driverQuitHandled = false;
+        log.info("========== TEST STARTING: {} ==========", testInfo.getDisplayName());
+        log.info("Initializing Chrome browser...");
+
         String browser = ConfigReader.getBrowser();
+        log.info("Browser configured as: {}", browser);
 
-        // 2. Launch the correct browser using WebDriverManager
         if (browser.equalsIgnoreCase("chrome")) {
-            WebDriverManager.chromedriver().setup();
             driver = new ChromeDriver();
-            // Note: WebDriverManager automatically handles driver binaries, so no need to set system property manually
-        } else if (browser.equalsIgnoreCase("firefox")) {
-            WebDriverManager.firefoxdriver().setup();
-            driver = new FirefoxDriver();
-            // Note: WebDriverManager automatically handles driver binaries, so no need to set system property manually
+            log.info("ChromeDriver started successfully");
         } else {
-            throw new RuntimeException("❌ Browser not supported: " + browser);
+            log.warn("Unsupported browser '{}', defaulting to Chrome", browser);
+            driver = new ChromeDriver();
         }
 
-        // 3. Apply settings from config.properties
+        int implicitWait = ConfigReader.getImplicitWait();
+        driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(implicitWait));
+        log.info("Implicit wait set to {} seconds", implicitWait);
+
+        int explicitWait = ConfigReader.getExplicitWait();
+        wait = new WebDriverWait(driver, Duration.ofSeconds(explicitWait));
+        log.info("Explicit wait set to {} seconds", explicitWait);
+
+        String url = ConfigReader.getUrl();
+        driver.get(url);
+        log.info("Navigated to URL: {}", url);
+
         driver.manage().window().maximize();
-        driver.manage().timeouts().implicitlyWait(
-            Duration.ofSeconds(ConfigReader.getImplicitWait())
-        );
-
-        // 4. Set up Explicit Wait (used for specific element waits)
-        wait = new WebDriverWait(driver,
-            Duration.ofSeconds(ConfigReader.getExplicitWait())
-        );
-
-        // 5. Navigate to URL from config.properties
-        driver.get(ConfigReader.getUrl());
-        // 6. Print out the browser and URL for verification
-        System.out.println("✅ Browser launched: " + browser);
-        System.out.println("✅ Navigated to: " + ConfigReader.getUrl());
+        log.info("Browser window maximized");
     }
-// After each test, we want to close the browser to clean up resources
-    @AfterEach
-    public void tearDown() {
+
+    public void quitDriver() {
         if (driver != null) {
+            log.info("Closing browser...");
             driver.quit();
-            System.out.println("✅ Browser closed.");
+            driver = null;
+            driverQuitHandled = true;
+            log.info("Browser closed successfully");
         }
+        log.info("========== TEST FINISHED ==========\n");
     }
 
-}
+    // @AfterEach
+    // public void tearDown() {
+    //     // Only quit driver if ScreenshotExtension hasn't already handled it
+    //     if (!driverQuitHandled && driver != null) {
+    //         quitDriver();
+    //     }
+    }

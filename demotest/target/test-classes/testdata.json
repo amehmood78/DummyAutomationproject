@@ -1,0 +1,37 @@
+[
+  {
+    "testCase": "Valid User Submission",
+    "fullName": "John Doe",
+    "email": "john.doe@example.com",
+    "currentAddress": "123 Main Street, New York",
+    "permanentAddress": "456 Oak Avenue, Boston"
+  },
+  {
+    "testCase": "Invalid Email Submission",
+    "fullName": "Jane Smith",
+    "email": "invalid-email-format",
+    "currentAddress": "789 Pine Road, Chicago",
+    "permanentAddress": "321 Elm Street, Dallas"
+  },
+  {
+    "testCase": "Empty Fields Submission",
+    "fullName": "",
+    "email": "",
+    "currentAddress": "",
+    "permanentAddress": ""
+  },
+  {
+    "testCase": "Special Characters Submission",
+    "fullName": "John @ Doe!",
+    "email": "john.doe@example.com",
+    "currentAddress": "123 Main St #Apt 4",
+    "permanentAddress": "456 Oak Ave & Blvd"
+  },
+  {
+    "testCase": "Long Input Submission",
+    "fullName": "John DoeJohn DoeJohn DoeJohn DoeJohn DoeJohn DoeJohn DoeJohn DoeJohn DoeJohn Doe",
+    "email": "john.doe@example.com",
+    "currentAddress": "123 Main Street",
+    "permanentAddress": "456 Oak Avenue"
+  }
+]
