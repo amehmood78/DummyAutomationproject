@@ -1,0 +1,4 @@
+com\auc\edu\testcases\LandingTest.class
+com\auc\edu\pages\LandingPage.class
+com\auc\edu\testcases\BaseTest.class
+com\auc\edu\utils\ConfigReader.class
