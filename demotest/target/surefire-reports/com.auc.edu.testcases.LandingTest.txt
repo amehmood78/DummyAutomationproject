@@ -1,4 +1,4 @@
 -------------------------------------------------------------------------------
 Test set: com.auc.edu.testcases.LandingTest
 -------------------------------------------------------------------------------
-Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 46.83 s -- in com.auc.edu.testcases.LandingTest
+Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 17.60 s -- in com.auc.edu.testcases.LandingTest

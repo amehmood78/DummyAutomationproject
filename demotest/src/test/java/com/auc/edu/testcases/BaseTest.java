@@ -26,12 +26,19 @@ public class BaseTest {
     public void setUp(TestInfo testInfo) {
         log.info("========== TEST STARTING: {} ==========", testInfo.getDisplayName());
 
-        String browser  = ConfigReader.getBrowser();
-        boolean headless = ConfigReader.isHeadless();
+        // Read from environment variable first (used by GitHub Actions CI/CD)
+        // If not set, fall back to config.properties (used for local runs)
+        String browser = System.getenv("BROWSER") != null
+                       ? System.getenv("BROWSER")
+                       : ConfigReader.getBrowser();
+
+        boolean headless = System.getenv("HEADLESS") != null
+                         ? Boolean.parseBoolean(System.getenv("HEADLESS"))
+                         : ConfigReader.isHeadless();
 
         log.info("Browser: {} | Headless: {}", browser, headless);
+        log.info("Source: {}", System.getenv("BROWSER") != null ? "Environment Variable (CI/CD)" : "config.properties (Local)");
 
-        // Create the correct driver based on config
         driver = createDriver(browser, headless);
 
         int implicitWait = ConfigReader.getImplicitWait();
@@ -46,19 +53,13 @@ public class BaseTest {
         driver.get(url);
         log.info("Navigated to: {}", url);
 
-        // Headless mode has no window to maximize — skip it
         if (!headless) {
             driver.manage().window().maximize();
             log.info("Window maximized");
         }
     }
 
-    /**
-     * Creates the right WebDriver based on browser name and headless flag.
-     * To add a new browser later, just add another case here.
-     */
     private WebDriver createDriver(String browser, boolean headless) {
-
         switch (browser.toLowerCase()) {
 
             case "firefox":
@@ -88,6 +89,8 @@ public class BaseTest {
                 if (headless) {
                     chromeOptions.addArguments("--headless=new");
                     chromeOptions.addArguments("--window-size=1920,1080");
+                    chromeOptions.addArguments("--no-sandbox");
+                    chromeOptions.addArguments("--disable-dev-shm-usage");
                     log.info("Chrome running in headless mode");
                 }
                 log.info("Starting ChromeDriver...");
