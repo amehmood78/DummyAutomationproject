@@ -1,74 +1,58 @@
-# Name shown on GitHub Actions tab
 name: Selenium Test Automation
 
-# WHEN to run this workflow
 on:
-  # Run every time code is pushed to any branch
   push:
     branches:
       - "**"
-  # Run every time a Pull Request is opened or updated
   pull_request:
     branches:
       - main
       - feature1
-  # Allow manual trigger from GitHub UI
   workflow_dispatch:
 
-# WHAT to run
 jobs:
   run-tests:
-    # Use Ubuntu (Linux) server on GitHub
     runs-on: ubuntu-latest
 
     steps:
-      # Step 1: Download your code onto the GitHub server
       - name: Checkout code
         uses: actions/checkout@v4
 
-      # Step 2: Install Java 11 (same version as your project)
       - name: Set up Java 11
         uses: actions/setup-java@v4
         with:
           java-version: "11"
           distribution: "temurin"
 
-      # Step 3: Install Google Chrome on the server
       - name: Install Chrome
         uses: browser-actions/setup-chrome@v1
         with:
           chrome-version: stable
 
-      # Step 4: Run tests in headless mode
-      # (GitHub server has no screen, so headless=true is required)
       - name: Run tests
         run: mvn clean install
-        working-directory: DummyAutomationproject/demotest
+        working-directory: demotest
         env:
           BROWSER: chrome
-          HEADLESS: true
+          HEADLESS: "true"
 
-      # Step 5: Save test reports so you can download them from GitHub
       - name: Upload Extent Report
         uses: actions/upload-artifact@v4
-        # Run this even if tests failed
         if: always()
         with:
           name: ExtentReport
-          path: DummyAutomationproject/demotest/reports/
+          path: demotest/reports/
 
-      # Step 6: Save screenshots if any tests failed
       - name: Upload Screenshots
         uses: actions/upload-artifact@v4
         if: always()
         with:
           name: Screenshots
-          path: DummyAutomationproject/demotest/src/test/resources/screenshots/
+          path: demotest/src/test/resources/screenshots/
 
-      # Step 7: Save surefire test results
       - name: Upload Surefire Results
         uses: actions/upload-artifact@v4
         if: always()
         with:
           name: SurefireReports
-          path: DummyAutomationproject/demotest/target/surefire-reports/
+          path: demotest/target/surefire-reports/
