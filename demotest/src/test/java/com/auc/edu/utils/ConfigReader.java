@@ -55,4 +55,7 @@ public class ConfigReader {
     public static boolean isHeadless() {
         return Boolean.parseBoolean(get("headless"));
     }
+    public static String getApiBaseUrl() {
+    return get("api.base.url");
+}
 }

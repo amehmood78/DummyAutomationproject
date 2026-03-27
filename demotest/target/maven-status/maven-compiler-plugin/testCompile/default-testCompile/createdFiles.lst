@@ -6,5 +6,7 @@ com\auc\edu\utils\TestData.class
 com\auc\edu\utils\ScreenshotUtil.class
 com\auc\edu\utils\JsonDataReader.class
 com\auc\edu\utils\ConfigReader.class
+com\auc\edu\testcases\ApiBaseTest.class
 com\auc\edu\testcases\LandingTest.class
 com\auc\edu\pages\LandingPage.class
+com\auc\edu\testcases\ApiTest.class

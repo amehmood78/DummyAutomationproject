@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: com.auc.edu.testcases.ApiTest
+-------------------------------------------------------------------------------
+Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.446 s -- in com.auc.edu.testcases.ApiTest
